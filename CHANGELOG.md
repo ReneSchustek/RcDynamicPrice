@@ -2,6 +2,18 @@
 
 Alle nennenswerten Änderungen werden in dieser Datei dokumentiert.
 
+## [1.32.2] - 2026-12-03: Längenprüfung je Position
+
+> **Deployment:** `plugin:update RcDynamicPrice`, `cache:clear`.
+
+### Behoben
+
+- **Die Längenprüfung las die Länge nur aus der Sitzung.** Die Sitzung kennt je Artikelnummer nur einen Wert. Zwei
+  Positionen desselben Artikels mit verschiedenen Längen wurden deshalb beide gegen die zuletzt eingegebene geprüft,
+  und ein mit RcCartSharing geteilter Warenkorb galt im fremden Fenster als „ohne Länge“ und ließ sich nicht bestellen.
+  Die Prüfung nimmt jetzt zuerst die Länge an der Position, die RcCartSplitter dort ablegt und die in die Bestellung
+  geht; nur ohne sie gilt die Sitzung wie bisher (BRIEF67).
+
 ## [1.32.1] - 2026-11-19: Schnellere Stilberechnung
 
 > **Deployment:** `plugin:update RcDynamicPrice`, `theme:compile`, `cache:clear`.

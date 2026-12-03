@@ -1,0 +1,17 @@
+# Diese drei Dateien fuehren Ersatzschreibweisen als Nutzdaten: die Migration, die
+# sie repariert, ihr Test und die Pruefung, die nach ihnen sucht. Eine Korrektur
+# darin macht die Migration wirkungslos und die Pruefung blind.
+src/Migration/Migration1745700000FixCustomFieldLabelsUmlauts.php
+tests/Unit/Migration/Migration1745700000FixCustomFieldLabelsUmlautsTest.php
+tests/Unit/Resources/AdminLabelCleanlinessTest.php
+tests/Unit/Resources/SourceUmlautCleanlinessTest.php
+# Core-Klassenname.
+term:GrossPriceCalculator
+
+# Vorgangsnummern sind unsere eigene Ablageordnung, keine Spur eines Werkzeugs. Jeder
+# Eintrag der Änderungsliste nennt den Brief, aus dem er stammt, und bleibt damit
+# nachschlagbar — im Code steht sie aus demselben Grund am Kommentar der Regel.
+term:BRIEF[0-9]+
+
+# Schlüssel des Preisfelds in der Datenschicht von Shopware (`gross`, `net`).
+term:'gross'

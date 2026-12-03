@@ -141,6 +141,55 @@ final class LengthStageValidatorTest extends TestCase
     }
 
     /**
+     * Was: Die Position trägt ihre Länge im Payload (von RcCartSplitter), die Sitzung ist leer.
+     * Warum: Ein mit RcCartSharing geöffneter Warenkorb hat im fremden Fenster keine Sitzungswerte; die Länge steht nur
+     * an der Position und galt als fehlend (BRIEF67).
+     */
+    public function testTheLengthOnTheLineItemCountsWithoutSession(): void
+    {
+        $this->reader = $this->reader(true);
+        $cart = $this->cart();
+        $cart->get('tube')?->setPayloadValue('rcTmmsField1Value', '200');
+
+        self::assertCount(0, $this->validate($cart, ''));
+    }
+
+    /**
+     * Was: Zwei Positionen desselben Artikels mit verschiedenen Längen, die Sitzung hält nur die zuletzt eingegebene.
+     * Warum: Jede Position geht mit ihrer eigenen Länge in die Bestellung und muss mit dieser geprüft werden.
+     */
+    public function testEachLineItemIsCheckedWithItsOwnLength(): void
+    {
+        $short = $this->lineItem('short', self::PRODUCT, self::NUMBER);
+        $short->setPayloadValue('rcTmmsField1Value', '150');
+        $long = $this->lineItem('long', self::PRODUCT, self::NUMBER);
+        $long->setPayloadValue('rcTmmsField1Value', '900');
+        $cart = new Cart('token');
+        $cart->add($short);
+        $cart->add($long);
+
+        $errors = $this->validate($cart, '150');
+
+        self::assertCount(1, $errors);
+        $error = $errors->first();
+        self::assertInstanceOf(LengthStageError::class, $error);
+        self::assertSame('900 mm', $error->getParameters()['length']);
+    }
+
+    /**
+     * Was: Leerer Payload-Wert, die Sitzung hat eine Länge.
+     * Warum: Ohne RcCartSplitter oder bei Positionen von vor dem Update steht nichts an der Position; dann gilt die
+     * Sitzung wie bisher.
+     */
+    public function testAnEmptyPayloadValueFallsBackToTheSession(): void
+    {
+        $cart = $this->cart();
+        $cart->get('tube')?->setPayloadValue('rcTmmsField1Value', '');
+
+        self::assertCount(1, $this->validate($cart, '800'));
+    }
+
+    /**
      * Was: Artikel ohne Stufe (ohne Längengruppe oder Längenfeld, siehe LengthStageReaderTest) und Positionen ohne Produkt.
      * Warum: Es gibt keine Stufe, gegen die geprüft würde; sie bleiben unberührt.
      */
